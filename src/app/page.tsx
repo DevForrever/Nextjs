@@ -4,9 +4,7 @@ async function getGithubProfile() {
             revalidate: 60
         }
     })
-
     if (!res.ok) throw new Error('Failed to fetch github profile')
-
     return res.json()
 }
 
