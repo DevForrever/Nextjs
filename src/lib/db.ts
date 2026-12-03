@@ -1,0 +1,21 @@
+import 'server-only'
+import * as schema from '@/db/schema'
+import postgres from 'postgres'
+import { drizzle } from 'drizzle-orm/postgres-js'
+
+const connectionString = process.env.DATABASE_URL
+const globalForDb = globalThis as unknown as { client: postgres.Sql | undefined }
+
+if (!connectionString) throw new Error('DATABASE_URL is missing in .env file')
+
+export const client =
+    globalForDb.client ??
+    postgres(connectionString, {
+        max: process.env.NODE_ENV == 'production' ? 1 : 10,
+        idle_timeout: 30,
+        connect_timeout: 5000
+    })
+
+if (process.env.NODE_ENV === 'development') globalForDb.client = client
+
+export const db = drizzle(client, { schema })

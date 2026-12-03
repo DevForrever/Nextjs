@@ -1,5 +1,7 @@
 'use server'
 import { actionClient } from '@/lib/safeAction'
+import { db } from '@/lib/db'
+import { products } from '@/db/schema'
 import { z } from 'zod'
 
 const createSneakerSchema = z.object({
@@ -13,14 +15,14 @@ const createSneakerSchema = z.object({
 
 export const createSneakerDrop = actionClient.inputSchema(createSneakerSchema).action(async ({ parsedInput }) => {
     try {
-        const res = await fetch('https://dummyjson.com/products/add', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ...parsedInput, category: 'mens-shoes' })
-        })
-        if (!res.ok) throw new Error('Failed to create product')
-        const data = await res.json()
-        return { success: true, product: data }
+        const [newProduct] = await db.insert(products).values({
+            name: parsedInput.title,
+            price: Math.round(parsedInput.price * 100),
+            stock: parsedInput.stock
+        }).returning()
+        
+        return { success: true, productId: newProduct.id }
+        
     } catch (error: any) {
         throw new Error(error.message || 'Unable to create the product')
     }

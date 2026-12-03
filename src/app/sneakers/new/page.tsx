@@ -25,7 +25,7 @@ export default function NewDropPage() {
                     <p className='text-orange-500'>Contract validation error: Check the input data types</p>
                 )}
                 {result.data?.success && (
-                    <p className='text-emerald-500'>Successfully created! Database ID: {result.data.product.id}</p>
+                    <p className='text-emerald-500'>Successfully created! Database ID: {result.data.productId}</p>
                 )}
             </div>
         </main>
